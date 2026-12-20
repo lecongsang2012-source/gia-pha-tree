@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gia-pha-mau-v1';
+const CACHE_NAME = 'gia-pha-mau-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -17,50 +17,61 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
+  const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
 
-  // Bypass Supabase API & realtime websocket calls
-  if (url.hostname.includes('supabase') || url.hostname.includes('supabase.in')) {
+  // Never intercept Supabase REST, Auth, Storage or Realtime requests.
+  if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) {
     return;
   }
 
-  // Network-first for HTML navigation, stale-while-revalidate for static assets
+  // Only cache same-origin application files.
+  if (url.origin !== self.location.origin) return;
+
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return res;
-        })
-        .catch(() => caches.match('/index.html'))
-    );
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          try {
+            const copy = response.clone();
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, copy);
+          } catch {
+            // A cache failure must never break page navigation.
+          }
+        }
+        return response;
+      } catch {
+        return (await caches.match('/index.html')) || Response.error();
+      }
+    })());
     return;
   }
 
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetched = fetch(request)
-          .then((res) => {
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, res.clone()));
-            return res;
-          })
-          .catch(() => cached);
-        return cached || fetched;
-      })
-    );
-    return;
-  }
-
-  return;
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    const network = fetch(request).then(async (response) => {
+      if (response.ok && response.type === 'basic') {
+        try {
+          const copy = response.clone();
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, copy);
+        } catch {
+          // A cache failure must never break the network response.
+        }
+      }
+      return response;
+    });
+    return cached || network;
+  })());
 });
