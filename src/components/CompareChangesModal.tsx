@@ -210,7 +210,7 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 sm:px-5 py-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3">
           {diff.cells.length === 0 ? (
             <p className="text-xs text-stone-600 py-6 text-center">
               Không có ô nào khác dữ liệu hiện tại.
@@ -312,7 +312,7 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
           )}
         </div>
 
-        <div className="px-5 py-3.5 bg-white border-t border-stone-200 space-y-2.5 text-xs shrink-0">
+        <div className="shrink-0 max-h-[52vh] overflow-y-auto overscroll-contain px-5 py-3.5 bg-white border-t border-stone-200 space-y-2.5 text-xs">
           {requireAdminPassword && diff.totalChanges > 0 && (
             <div>
               <label className="block font-bold text-red-800 mb-1">
@@ -349,7 +349,7 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
             </p>
           )}
           {error && <p className="text-red-700 font-semibold">{error}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="sticky bottom-0 flex justify-end gap-2 bg-white pt-2">
             <button
               type="button"
               onClick={onCancel}
