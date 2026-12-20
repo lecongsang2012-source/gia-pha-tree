@@ -95,7 +95,7 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
   const unackedRegression = selectedRegression.filter((c) => !regressionAck.has(c.key));
   const passwordOk =
     !requireAdminPassword ||
-    (adminPassword.length > 0 && (onVerifyAdminPassword?.(adminPassword) ?? false));
+    (onVerifyAdminPassword?.() ?? false);
   // Mục 3: lỗi mức Chặn mới phát sinh từ các ô đang giữ khóa nút Lưu,
   // trừ khi Admin điền lý do bỏ qua từng trường hợp.
   const selectedPlan = applySelectedDiff(current, proposed, diff, selected);
