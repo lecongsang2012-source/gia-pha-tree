@@ -4,7 +4,7 @@ import { Member, MemberChange } from '../types/genealogy';
 import { applySelectedDiff, buildMemberDiff, SelectedWritePlan } from '../utils/diffCompare';
 import { changeSourceLabel, formatChangeValue } from '../utils/changeLog';
 import { PasswordInput } from './PasswordInput';
-import { newBlockingIssues } from '../utils/dataRules.mjs';
+import { blockingIssues, checkDataRules, newBlockingIssues } from '../utils/dataRules.mjs';
 import { DataRuleGate, allBypassed, bypassNoteFromReasons } from './DataRuleGate';
 
 export interface CompareChangesModalProps {
@@ -110,8 +110,16 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
     }
     return next;
   })();
+  // Thay toàn bộ: kiểm tra tính hợp lệ của CHÍNH file CSV mới.
+  // Không lấy lỗi từ dữ liệu cũ làm căn cứ và không so sánh lỗi mới/cũ,
+  // vì toàn bộ dữ liệu hiện tại sẽ được thay thế.
+  // Nhập từng phần: chỉ chặn các lỗi mới phát sinh so với dữ liệu hiện tại.
   const gateIssues =
-    diff.totalChanges > 0 ? newBlockingIssues(current, resultingMembers) : [];
+    diff.totalChanges > 0
+      ? mode === 'replaceAll'
+        ? blockingIssues(checkDataRules(proposed).issues)
+        : newBlockingIssues(current, resultingMembers)
+      : [];
   const gateOk = allBypassed(gateIssues, bypassReasons);
   const canSave =
     diff.totalChanges > 0 &&
