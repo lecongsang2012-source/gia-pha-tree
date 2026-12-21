@@ -66,6 +66,7 @@ export function drawRowPoster(
     const drawRepeated = (tile: HTMLCanvasElement, x: number, y: number, w: number, h: number, horizontal: boolean) => {
       const pattern = ctx.createPattern(tile, horizontal ? 'repeat-x' : 'repeat-y');
       if (pattern) {
+        pattern.setTransform(new DOMMatrix().scale(1 / (frameImg ? ((frameImg as HTMLImageElement).naturalWidth || (frameImg as HTMLImageElement).width) / POSTER_MM.w : 1)));
         ctx.save();
         ctx.fillStyle = pattern;
         ctx.fillRect(x, y, w, h);
@@ -90,7 +91,7 @@ export function drawRowPoster(
 
     // 3) Cụm cuốn thư + hai rồng là một thành phần độc lập ở đầu trang.
     // Chỉ giữ chiều rộng gốc 2400mm và căn giữa; không co giãn theo cây.
-    const headerSourceH = Math.min(sourceH - 2 * borderPx, Math.round(POSTER_ZONES.titleH * sourcePerMm));
+    const headerSourceH = Math.min(sourceH - 2 * borderPx, Math.round((POSTER_ZONES.titleH - borderMm) * sourcePerMm));
     const headerDestH = headerSourceH / sourcePerMm;
     ctx.drawImage(
       frame,
