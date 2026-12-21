@@ -1134,8 +1134,11 @@ export function hardPrintPlanInfo(members: Member[]): string {
 
 export async function renderHardPrintCanvas(members: Member[], opts?: PosterOptions) {
   // Một PNG duy nhất, mở rộng chiều ngang theo cây; không ép vào 2400mm.
-  // 9000mm là vùng bố trí dự phòng để PAVA căn các nhánh trên cùng một mặt.
-  const layout = layoutRowPoster(members, { font: 'cond', canvasWidthMm: 9000 });
+  // Bề rộng được tính theo phương án Barlow Condensed, cộng lề an toàn.
+  const measured = measureRowPoster(members);
+  const condRow = measured.rows.find((r) => r.key === 'cond') ?? measured.rows[measured.rows.length - 1];
+  const widthMm = Math.max(POSTER_MM.w, Math.ceil((condRow?.needWcm ?? 575.6) * 10 + 280));
+  const layout = layoutRowPoster(members, { font: 'cond', canvasWidthMm: widthMm });
   const fontSpec = POSTER_FONTS[layout.font];
   try {
     const loaded = await document.fonts.load(`${fontSpec.weight} 40px "${fontSpec.family}"`);
@@ -1149,7 +1152,6 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   } catch {
     throw new Error('Chưa tải được font in, thử tải lại trang.');
   }
-  const widthMm = 9000;
   const heightMm = POSTER_MM.h;
   const targetWidth = opts?.targetWidth;
   const pxPerMm = targetWidth
