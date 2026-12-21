@@ -16,52 +16,69 @@ export const DEFAULT_COUPLET_LEFT = 'Phúc Đức Tổ Tiên Gieo Trồng Từ K
 export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau';
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
 export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings, canvasWidthMm: number = POSTER_MM.w) {
-  const root = [...members].sort((a, b) => a.doi - b.doi)[0];
-  const surname = 'LÊ CÔNG'; // Tên dòng họ theo yêu cầu bản in chính thức.
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7f1d1d';
-  // Chữ chỉ trong phần giấy trơn giữa hai trục cuộn thư (POSTER_TITLE_ZONE,
-  // x 1110-1310, y 125-195mm): Barlow Semi Condensed hẹp nên cỡ ~22mm vẫn
-  // vừa bề rộng tối đa 190mm; họ dài thì tự co thêm, hai dòng cùng cỡ.
-  const titleFont = (s: number) => { ctx.font = `600 ${s}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; };
-  const fitTitle = (t: string) => { let s = 28; titleFont(s); while (s > 10 && ctx.measureText(t).width > POSTER_TITLE_ZONE.maxTextW) { s -= 1; titleFont(s); } return s; };
-  const line2 = surname ? `HỌ ${surname}` : '';
-  const titleSize = Math.min(fitTitle('GIA PHẢ DÒNG TỘC'), line2 ? fitTitle(line2) : 28);
-  titleFont(titleSize);
-  // Khổ mở rộng: giữ nguyên vùng giấy/kiểu chữ nhưng chuyển tâm cuốn thư theo tâm canvas.
+  const surname = 'LÊ CÔNG';
   const titleCx = canvasWidthMm / 2;
-  // Xóa chữ cũ in sẵn trên mặt giấy cuốn thư trước khi ghi tên họ chuẩn.
-  // Vùng này nằm giữa hai trục cuốn thư, không chạm vào hình rồng/hoa văn.
-  ctx.fillStyle = '#f2d49a';
-  ctx.fillRect(titleCx - POSTER_TITLE_ZONE.maxTextW / 2, POSTER_TITLE_ZONE.y0,
-    POSTER_TITLE_ZONE.maxTextW, POSTER_TITLE_ZONE.y1 - POSTER_TITLE_ZONE.y0);
+  ctx.save();
   ctx.fillStyle = '#7f1d1d';
-  ctx.fillText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y);
-  if (line2) ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
-  // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Vẽ từng ký tự theo cung tròn để chữ ôm theo mặt cuốn thư.
+  const drawArcText = (value: string, cx: number, cy: number, radius: number, maxWidth: number, fontSize: number) => {
+    const chars = Array.from(value);
+    const family = '"Barlow Semi Condensed", "Be Vietnam Pro", sans-serif';
+    ctx.font = `600 ${fontSize}px ${family}`;
+    const widths = chars.map((ch) => ctx.measureText(ch).width);
+    const total = widths.reduce((a, b) => a + b, 0);
+    const scale = Math.min(1, maxWidth / total);
+    const scaledWidths = widths.map((w) => w * scale);
+    const totalAngle = scaledWidths.reduce((a, b) => a + b, 0) / radius;
+    let angle = -totalAngle / 2;
+    chars.forEach((ch, index) => {
+      const advance = scaledWidths[index];
+      const mid = angle + advance / (2 * radius);
+      ctx.save();
+      ctx.translate(cx + Math.sin(mid) * radius, cy + radius * (1 - Math.cos(mid)));
+      ctx.rotate(-mid);
+      ctx.scale(scale, 1);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+      angle += advance / radius;
+    });
+  };
+
+  // Hai dòng chữ cong nhẹ, cân giữa phần giấy của cuốn thư.
+  const titleW = Math.min(POSTER_TITLE_ZONE.maxTextW, 184);
+  drawArcText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y + 2, 255, titleW, 27);
+  drawArcText(`HỌ ${surname}`, titleCx, POSTER_TITLE_ZONE.line2Y - 1, 220, titleW, 29);
+
+  // Câu đối dọc hai bên, giữ nguyên cách bố trí hiện tại.
   ctx.fillStyle = '#b91c1c';
-  const coupletWords = (t: string) => t.trim().split(/\s+/).filter(Boolean);
-  const coupletSize = (words: string[]) => {
-    if (!words.length) return 40;
-    const step = Math.min(72, 600 / words.length);
+  const words = (value: string) => value.trim().split(/\\s+/).filter(Boolean);
+  const leftWords = words(text?.cau_doi_trai?.trim() || DEFAULT_COUPLET_LEFT);
+  const rightWords = words(text?.cau_doi_phai?.trim() || DEFAULT_COUPLET_RIGHT);
+  const coupletSize = (items: string[]) => {
+    if (!items.length) return 40;
+    const step = Math.min(72, 600 / items.length);
     let size = Math.min(40, step * 0.72);
-    do { ctx.font = `600 ${size}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; if (Math.max(...words.map((w) => ctx.measureText(w.toUpperCase()).width)) <= POSTER_COUPLET_ZONE.maxTextW) break; size -= 2; } while (size > 18);
+    do {
+      ctx.font = `600 ${size}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`;
+      if (Math.max(...items.map((w) => ctx.measureText(w.toUpperCase()).width)) <= POSTER_COUPLET_ZONE.maxTextW) break;
+      size -= 2;
+    } while (size > 18);
     return size;
   };
-  const leftWords = coupletWords(text?.cau_doi_trai?.trim() || DEFAULT_COUPLET_LEFT);
-  const rightWords = coupletWords(text?.cau_doi_phai?.trim() || DEFAULT_COUPLET_RIGHT);
   const sharedSize = Math.min(coupletSize(leftWords), coupletSize(rightWords));
-  const couplet = (words: string[], cx: number) => {
-    if (!words.length) return;
-    const top = 300, bottom = 900, step = Math.min(72, (bottom - top) / words.length);
+  const drawCouplet = (items: string[], cx: number) => {
+    if (!items.length) return;
+    const top = 300, bottom = 900, step = Math.min(72, (bottom - top) / items.length);
     ctx.font = `600 ${sharedSize}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`;
-    const y0 = (top + bottom) / 2 - ((words.length - 1) * step) / 2;
-    words.forEach((w, i) => ctx.fillText(w.toUpperCase(), cx, y0 + i * step));
+    const y0 = (top + bottom) / 2 - ((items.length - 1) * step) / 2;
+    items.forEach((word, index) => ctx.fillText(word.toUpperCase(), cx, y0 + index * step));
   };
-  // Câu đối giữ nguyên khoảng cách mép như mẫu 2400mm: trái ở x=74mm,
-  // phải bám mép phải mới (canvasWidthMm - 74mm), không neo cả hai vào khổ cũ.
-  couplet(leftWords, POSTER_COUPLET_ZONE.leftCx);
-  couplet(rightWords, canvasWidthMm - POSTER_COUPLET_ZONE.leftCx);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  drawCouplet(leftWords, POSTER_COUPLET_ZONE.leftCx);
+  drawCouplet(rightWords, canvasWidthMm - POSTER_COUPLET_ZONE.leftCx);
+  ctx.restore();
 }
 
 export function drawPoster(
