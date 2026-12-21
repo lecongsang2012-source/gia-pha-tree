@@ -157,6 +157,31 @@ export function App() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
+  // Close header dropdown menus when clicking elsewhere or pressing Escape.
+  useEffect(() => {
+    const closeHeaderMenus = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !target.closest('[data-header-dropdown]')) {
+        document.querySelectorAll<HTMLDetailsElement>('[data-header-dropdown][open]').forEach((menu) => {
+          menu.removeAttribute('open');
+        });
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        document.querySelectorAll<HTMLDetailsElement>('[data-header-dropdown][open]').forEach((menu) => {
+          menu.removeAttribute('open');
+        });
+      }
+    };
+    document.addEventListener('click', closeHeaderMenus);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('click', closeHeaderMenus);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+
   // Close search dropdown on outside click
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -697,7 +722,7 @@ export function App() {
               )}
             </div>
 
-            <details className="relative">
+            <details data-header-dropdown className="relative">
               <summary className="list-none cursor-pointer select-none px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-bold inline-flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-amber-300" /> Tra cứu & Tiện ích <ChevronDown className="w-3 h-3" />
               </summary>
@@ -710,7 +735,7 @@ export function App() {
             </details>
 
             {store.role === 'admin' && (
-              <details className="relative">
+              <details data-header-dropdown className="relative">
                 <summary className="list-none cursor-pointer select-none px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500/40 text-xs font-bold inline-flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5" /> Quản trị <ChevronDown className="w-3 h-3" />
                   {store.pendingOnly.length > 0 && <span className="px-1.5 rounded-full bg-red-900 text-white text-[10px]">{store.pendingOnly.length}</span>}
