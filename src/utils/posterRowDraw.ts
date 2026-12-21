@@ -3,7 +3,7 @@
 // Cách vẽ ô/nhãn/chân trang như bản theo cành 011 (posterDraw), chỉ khác
 // line: nét 0,9mm, đỏ/xanh xen kẽ theo nhà, nối theo mẹ đứt nét cam.
 import type { Member } from '../types/genealogy';
-import { POSTER_MM } from './posterLayout';
+import { POSTER_MM, POSTER_ZONES } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
 import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
