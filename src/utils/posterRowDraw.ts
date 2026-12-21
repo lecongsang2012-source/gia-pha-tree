@@ -43,7 +43,6 @@ export function drawRowPoster(
     const borderMm = POSTER_ZONES.border;
     const borderPx = Math.max(1, Math.round(borderMm * sourcePerMm));
     const originalWmm = POSTER_MM.w;
-    const originalHmm = POSTER_MM.h;
     const left = (canvasWidthMm - originalWmm) / 2;
 
     // 1) Bốn dải viền được cắt riêng từ ảnh khung gốc và lặp theo chiều dài.
