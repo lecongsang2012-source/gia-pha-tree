@@ -1,165 +1,189 @@
-# Gia Phả Dòng Tộc — bản chia sẻ miễn phí
+# Gia phả dòng tộc
 
-Ứng dụng web quản lý và tra cứu gia phả dạng cây cho một dòng họ: xem cây
-theo đời, tìm người không dấu, tra xưng hô, đề xuất sửa thông tin có phê
-duyệt, nhật ký sửa kể cả Admin, kiểm tra dữ liệu tự động, xác nhận thông
-tin theo chi, nhắc ngày giỗ và in phả đồ khổ lớn 120×240 cm (hai lựa chọn
-"Xuất bản in gia phả" hàng ngang và "Xuất phả đồ trực quan" theo cành).
+Ứng dụng web quản lý, lưu trữ và tra cứu gia phả theo dạng cây. Dự án sử dụng **React + TypeScript + Vite** ở giao diện, **Supabase** làm nơi lưu trữ dữ liệu và xác thực người dùng; có thể triển khai giao diện web trên **Cloudflare Workers**.
 
-Bản này chỉ kèm dữ liệu giả họ "Mẫu" (44 người, 9 đời) để xem thử, có
-đủ các ca thường gặp: nhiều vợ, con nuôi, con nối theo mẹ, liệt sỹ, chưa
-rõ còn sống hay đã mất, người ngoài họ lấy vào và nhánh đứt. Không giới
-hạn số đời trên cây web. Lưu ý: bản in khổ 120×240 được thiết kế cho
-khoảng 9 đời; họ nhiều đời hơn app sẽ báo không vừa khổ thay vì in chữ
-quá nhỏ.
+Ứng dụng hướng tới việc số hóa gia phả giấy, giúp các thành viên tra cứu thông tin, xem quan hệ huyết thống, quản lý nhiều nhánh và lưu giữ dữ liệu qua nhiều thế hệ.
 
-## Ảnh chụp màn hình (dữ liệu giả họ Mẫu)
+> **Lưu ý về dữ liệu:** Dữ liệu gia phả chính thức được lưu trong Supabase của chủ sở hữu triển khai. Mã nguồn công khai không chứa dữ liệu riêng tư hoặc khóa bí mật của dự án. Khi tự triển khai, bạn phải kết nối một Supabase project do mình quản lý.
 
-Cây gia phả mở hết 9 đời:
+## Tính năng chính
 
-![Cây gia phả họ Mẫu](docs/cay-gia-pha-mau.png)
+### Quản lý và tra cứu gia phả
+- Hiển thị cây gia phả theo thế hệ và các nhánh.
+- Tra cứu thành viên theo tên; hỗ trợ tìm kiếm không dấu.
+- Xem hồ sơ và thông tin quan hệ của từng người.
+- Thể hiện quan hệ cha, mẹ, vợ, chồng, con; hỗ trợ trường hợp nhiều hôn phối và con nối theo mẹ.
+- Tra cứu quan hệ, cách xưng hô và các thông tin liên quan giữa thành viên.
+- Theo dõi thông tin ngày sinh, ngày mất và ngày giỗ theo dữ liệu đã nhập.
 
-Chi tiết một người (ca nhiều vợ):
+### Quản trị và bảo đảm dữ liệu
+- Phân quyền Admin và Thành viên.
+- Thành viên gửi đề xuất chỉnh sửa; Admin xem xét và quyết định cập nhật.
+- Ghi nhật ký thay đổi để theo dõi và đối chiếu.
+- Kiểm tra tính hợp lệ của dữ liệu trước khi nhập và trước các thao tác xuất bản.
+- Các quy tắc kiểm tra gồm mã định danh trùng, liên kết cha mẹ, logic thế hệ, hôn phối, mốc thời gian, vòng lặp quan hệ và tính nhất quán số liệu khi xuất.
+- Không tự động thay thế dữ liệu gia phả chính thức bằng dữ liệu minh họa khi Supabase trống hoặc gặp lỗi.
 
-![Chi tiết người họ Mẫu](docs/chi-tiet-nguoi-mau.png)
+### Xuất và in phả đồ
+Hiện có hai kiểu xuất chính:
 
-Bản in gia phả hàng ngang khổ 120×240 cm (họ Mẫu ít người nên cây nằm
-giữa khổ; họ đông người cây sẽ trải rộng hơn):
+1. **Xuất bản in gia phả:** bố cục hàng ngang theo đời, phù hợp với phương án in khổ lớn.
+2. **Xuất phả đồ trực quan:** bố trí theo nhánh, cha nằm giữa các con; định hướng xuất toàn bộ cây thành một ảnh PNG duy nhất, tự mở rộng kích thước theo nội dung thay vì ép vào khổ 120 × 240 cm.
 
-![Bản in gia phả họ Mẫu](docs/ban-in-gia-pha-mau.png)
+Bản xuất trực quan đang được hoàn thiện. Kích thước ảnh thực tế phụ thuộc số thành viên, số thế hệ và độ rộng của các nhánh. Nên thực hiện xuất ảnh trên máy tính có bộ nhớ và trình duyệt đủ khả năng xử lý canvas lớn; cần kiểm tra ảnh sau khi tải về trước khi gửi in.
 
-## Cần chuẩn bị
+## Công nghệ sử dụng
 
-- Tài khoản [Supabase](https://supabase.com) (gói Free đủ dùng cho một họ).
-- Tài khoản [Vercel](https://vercel.com) để triển khai web (gói Free).
-- [Node.js](https://nodejs.org) 18 trở lên nếu chạy thử trên máy.
+- **Frontend:** React 19, TypeScript, Vite 6.
+- **Giao diện và biểu tượng:** Tailwind CSS, Lucide React.
+- **Cơ sở dữ liệu và xác thực:** Supabase.
+- **Triển khai giao diện:** Cloudflare Workers / Workers Builds.
+- **Kiểm tra mã nguồn:** TypeScript, Vite build và script kiểm tra dữ liệu CSV.
 
-## Cài đặt từng bước
+## Cấu trúc thư mục
+
+```text
+.
+├── public/                 # Tài nguyên tĩnh, hình ảnh và biểu tượng
+├── src/
+│   ├── components/         # Các thành phần giao diện
+│   ├── utils/              # Xử lý dữ liệu, bố cục cây và xuất ảnh
+│   └── ...                 # Ứng dụng và cấu hình giao diện
+├── data/                   # Dữ liệu CSV minh họa
+├── docs/                   # Ảnh minh họa và tài liệu
+├── scripts/                # Kiểm tra dữ liệu và kiểm thử
+├── supabase/
+│   └── schema.sql          # Cấu trúc cơ sở dữ liệu và chính sách truy cập
+├── .env.example            # Mẫu biến môi trường
+└── package.json
+```
+
+## Yêu cầu
+
+- Node.js 18 trở lên (khuyến nghị bản LTS đang được hỗ trợ).
+- npm.
+- Một Supabase project riêng.
+- Tài khoản Cloudflare nếu muốn triển khai lên Cloudflare Workers.
+
+## Cài đặt và chạy trên máy
 
 ### 1. Lấy mã nguồn
 
-Đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
-
-### 2. Tạo project Supabase
-
-Tạo project mới của riêng dòng họ bạn, chọn vùng gần Việt Nam
-(Singapore). Đặt mật khẩu database và lưu lại cẩn thận.
-
-### 3. Chạy file SQL
-
-Mở **SQL Editor → New query**, dán toàn bộ nội dung `supabase/schema.sql`
-và chạy. File này tạo đủ bảng, bucket ảnh `gia-pha-media`, hàm lưu chỉ
-Admin và bật RLS: chưa đăng nhập (anon) không đọc, không ghi được gì;
-Thành viên chỉ đọc + gửi đề xuất; chỉ Admin ghi dữ liệu chính.
-
-### 4. Tạo tài khoản đăng nhập
-
-Trong **Authentication → Sign In / Providers**, tắt "Confirm email" và tắt
-"Allow new users to sign up". Trong **Authentication → Users**, tạo hai
-tài khoản với email do bạn tự chọn (email chỉ là tên tài khoản ẩn, người
-dùng không phải gõ; có thể là địa chỉ tự đặt, không cần hộp thư thật):
-
-- một email cho tài khoản Admin
-- một email cho tài khoản Thành viên dùng chung
-
-Ghi lại hai email này để điền ở bước 5. Hai email sẽ nằm trong mã chạy
-trên trình duyệt (ai mở trang cũng xem được), vì vậy đừng dùng email cá
-nhân nếu không muốn lộ. Tự đặt mật khẩu của riêng bạn (tối thiểu 6 ký tự). Bản này không có mật
-khẩu mặc định ở bất kỳ đâu. Gán vai trò bằng `app_metadata.role`
-(`admin` / `member`) cho từng tài khoản trong Authentication → Users.
-
-### 5. Điền biến môi trường
-
-Sao chép `.env.example` thành `.env` và điền URL + anon/publishable key
-của project Supabase của bạn (Settings → API Keys), cùng hai email đã tạo
-ở bước 4:
-
+```bash
+git clone https://github.com/lecongsang2012-source/gia-pha-tree.git
+cd gia-pha-tree
+npm install
 ```
+
+### 2. Tạo và cấu hình Supabase
+
+1. Tạo một project Supabase mới.
+2. Mở **SQL Editor**.
+3. Chạy nội dung file `supabase/schema.sql` để tạo cấu trúc dữ liệu và các chính sách truy cập.
+4. Trong phần **Project Settings → API**, lấy Project URL và publishable key (hoặc anon key tương thích với cấu hình dự án).
+
+Không dùng Service Role Key ở phía trình duyệt. Khóa Service Role có quyền cao và chỉ được sử dụng trong môi trường máy chủ an toàn nếu có chức năng máy chủ tương ứng.
+
+### 3. Cấu hình biến môi trường
+
+Sao chép `.env.example` thành `.env` rồi điền thông tin Supabase:
+
+```env
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 VITE_ADMIN_EMAIL=
 VITE_MEMBER_EMAIL=
 ```
 
-Thiếu `VITE_ADMIN_EMAIL` hoặc `VITE_MEMBER_EMAIL` thì app báo "Chưa cấu
-hình" và không đăng nhập được.
+Ý nghĩa:
+- `VITE_SUPABASE_URL`: URL của Supabase project.
+- `VITE_SUPABASE_ANON_KEY`: publishable/anon key dùng ở phía trình duyệt.
+- `VITE_ADMIN_EMAIL`: định danh tài khoản Admin theo cấu hình ứng dụng.
+- `VITE_MEMBER_EMAIL`: định danh tài khoản Thành viên theo cấu hình ứng dụng.
 
-### 6. Chạy thử và deploy Vercel
+Các biến có tiền tố `VITE_` được đưa vào mã frontend khi build. Không đặt mật khẩu, Service Role Key hoặc bí mật máy chủ vào các biến này.
+
+### 4. Tạo tài khoản và phân quyền
+
+Tạo tài khoản người dùng trong **Supabase → Authentication → Users**, sau đó cấu hình vai trò theo cơ chế phân quyền của ứng dụng và chính sách trong database.
+
+- Tài khoản Admin dành cho người quản lý dữ liệu.
+- Tài khoản Thành viên dành cho người tra cứu và gửi đề xuất theo quyền được cấp.
+
+Không sử dụng mật khẩu mẫu hoặc thông tin đăng nhập công khai. Hãy tự tạo mật khẩu mạnh và chỉ chia sẻ tài khoản dùng chung khi thật sự cần thiết.
+
+### 5. Chạy ứng dụng và kiểm tra
 
 ```bash
-npm install
-npm run dev      # xem thử trên máy
-npm run build    # bản triển khai
+npm run dev
 ```
 
-Deploy lên Vercel: import thư mục này thành project mới, đặt bốn biến môi
-trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL`,
-`VITE_MEMBER_EMAIL` ở mục Environment Variables (Production), rồi Deploy.
+Mở địa chỉ localhost do Vite hiển thị trong terminal.
 
-Supabase gói Free tự tạm dừng project sau khoảng 7 ngày không có truy
-cập. App có sẵn lịch chạy hằng ngày `/api/keep-alive` (khai báo trong
-`vercel.json`) đọc nhẹ database để giữ project hoạt động, không phụ thuộc
-nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
-hình thêm; nếu đặt `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nó
-dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
-thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
-`RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET` trên Vercel
-(tuyệt đối không tiền tố `VITE_`, không đưa vào code/repo).
+Trước khi triển khai, chạy:
 
-### 7. Nạp dữ liệu mẫu, rồi nhập họ của bạn
+```bash
+npm run validate
+npm test
+npm run build
+```
 
-- Đăng nhập Admin, dùng nút nạp dữ liệu mẫu để xem thử họ "Mẫu"
-  (`data/gia-pha-mau.csv`, 23 cột).
-- Khi dùng thật: xóa dữ liệu mẫu, chuẩn bị file CSV của dòng họ bạn theo
-  đúng 23 cột của file mẫu, kiểm tra bằng
-  `node scripts/validate-csv.mjs <file.csv>`, rồi đăng nhập Admin và nhập
-  qua giao diện (có màn hình So sánh trước khi lưu).
-- Ảnh kèm theo là bản không chữ; thay bằng ảnh của dòng họ bạn trong
-  `public/images/`, `public/icon-192.png`, `public/icon-512.png`.
+Lệnh build thực hiện kiểm tra CSV, kiểm tra kiểu TypeScript và đóng gói ứng dụng bằng Vite. Nếu build báo lỗi, cần xử lý hết lỗi chặn trước khi deploy.
 
-## Đăng nhập
+## Triển khai lên Cloudflare Workers
 
-Màn hình đầu chỉ có ô mật khẩu Thành viên và nút đăng nhập Admin riêng.
-Quyền sửa lấy từ vai trò trong phiên đăng nhập. Admin đổi mật khẩu bằng
-nút "Đổi mật khẩu" trong app; quên mật khẩu thì đặt lại trong Supabase
-Dashboard (Authentication → Users).
+Repository được triển khai bằng **Cloudflare Workers Builds** kết nối với GitHub.
 
-Tài khoản Thành viên là tài khoản dùng chung cho cả họ, nên app không biết
-chắc ai đang bấm: người có mật khẩu Thành viên có thể gõ tên người khác khi
-xác nhận hay đề xuất sửa. Bù lại, mọi thay đổi đều ghi vào nhật ký (tên đã
-gõ, thời gian, giá trị cũ và mới) và Admin hoàn tác được. Chỉ chia mật khẩu
-Thành viên trong con cháu trong họ, và đổi mật khẩu khi nghi bị lộ.
+Thiết lập tham khảo trong Cloudflare Dashboard:
 
-Xuất ảnh in khổ 120×240 nên làm trên máy tính. Trên điện thoại hoặc máy
-tính bảng (nhất là iPhone/iPad), ảnh khổ lớn có thể ra trắng hoặc thiếu
-nét; app sẽ hiện cảnh báo khi mở mục in trên các thiết bị này.
+1. Vào **Workers & Pages → Create → Connect to Git**.
+2. Chọn repository `lecongsang2012-source/gia-pha-tree`.
+3. Chọn nhánh triển khai `main`.
+4. Cấu hình:
+   - Root directory: `/`
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+5. Khai báo các biến frontend cần thiết trong phần cấu hình build:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_ADMIN_EMAIL`
+   - `VITE_MEMBER_EMAIL`
+6. Lưu cấu hình và chạy build/deploy.
+
+Sau mỗi lần cập nhật mã nguồn trên `main`, Cloudflare Workers Builds sẽ thực hiện quy trình theo cấu hình đã thiết lập. Chỉ coi là triển khai thành công khi build hoàn tất và phiên bản Worker mới đã được phát hành.
+
+> Các API dạng serverless trong thư mục `api/` của dự án có thể phụ thuộc nền tảng triển khai. Nếu sử dụng chức năng nhắc giỗ, gửi email hoặc keep-alive, cần kiểm tra và cấu hình riêng runtime/cron tương thích với nền tảng đang chạy; không mặc định rằng các API route kiểu Vercel tự hoạt động trên Cloudflare Workers.
+
+## Dữ liệu gia phả và dữ liệu minh họa
+
+Thư mục `data/` có thể chứa CSV minh họa để kiểm tra giao diện và quy trình nhập dữ liệu. Trước khi sử dụng thực tế:
+
+1. Sao lưu dữ liệu hiện có.
+2. Chuẩn bị CSV theo đúng cấu trúc cột của file mẫu.
+3. Kiểm tra file bằng:
+
+```bash
+node scripts/validate-csv.mjs <duong-dan-file.csv>
+```
+
+4. Đăng nhập Admin và sử dụng chức năng nhập dữ liệu; kiểm tra phần so sánh trước khi xác nhận lưu.
+
+**Không nhập dữ liệu minh họa vào cơ sở dữ liệu chính thức. Không xóa hoặc ghi đè dữ liệu thật nếu chưa có bản sao lưu và chưa xác nhận rõ phạm vi thao tác.**
+
+## Ảnh minh họa
+
+Các ảnh trong thư mục `docs/` minh họa giao diện và dữ liệu mẫu của dự án. Dữ liệu trong ảnh không đại diện cho dữ liệu gia phả riêng tư của bất kỳ dòng họ nào đang triển khai.
+
+## Đóng góp và báo lỗi
+
+Nếu phát hiện lỗi hoặc muốn đề xuất tính năng, hãy tạo GitHub Issue kèm:
+- Mô tả thao tác dẫn đến lỗi.
+- Kết quả mong đợi và kết quả thực tế.
+- Ảnh chụp màn hình hoặc log lỗi (che email, thông tin cá nhân và khóa truy cập).
+- Môi trường sử dụng: trình duyệt, thiết bị và thời điểm xảy ra lỗi.
+
+Khi sửa mã nguồn, nên kiểm tra `npm test` và `npm run build` trước khi commit.
 
 ## Giấy phép
 
-PolyForm Noncommercial License 1.0.0 — xem file `LICENSE`. Miễn phí cho
-mục đích phi thương mại (dòng họ, gia đình, cộng đồng); không dùng để
-kinh doanh, bán lại hay thu phí dịch vụ trên bản này.
-
-Bản quyền © 2026 NGUYỄN VĂN HÁN - GIA TỘC HỌ NGUYỄN - Ô CÁCH
-
-## Ủng hộ dự án
-
-App này miễn phí và sẽ luôn miễn phí cho mọi dòng họ. Tác giả là một người đi làm bình thường, dành nhiều tối và cuối tuần để làm ra nó, tác giả chỉ mong con cháu đời sau giữ được cội nguồn.
-
-Tác giả biết ai cũng có lúc khó khăn, chính tác giả cũng vậy. Nhưng tác giả tin cho đi rồi sẽ nhận lại, và gia phả là thứ dòng họ nào cũng nên có.
-
-Nếu app giúp dòng họ anh chị đỡ được công sức, anh chị có thể mời tác giả một ly cà phê. Khoản nào, dù nhỏ, cũng là động lực để tác giả tiếp tục sửa lỗi, thêm tính năng và hỗ trợ các dòng họ khác.
-
-<img src="docs/qr-ung-ho.jpg" alt="Mã QR ủng hộ dự án" width="240">
-
-Vietcombank – 9973987261 – NGUYEN VAN HAN
-
-Không ủng hộ cũng không sao cả. Anh chị dùng app, giới thiệu cho dòng họ khác và báo lỗi giúp tác giả, như vậy là quý lắm rồi. Tác giả xin cảm ơn anh chị.
-
-## Hướng dẫn cài đặt giúp – gói 699k
-
-Không rành công nghệ mà muốn có người hướng dẫn cài đặt giúp và hướng dẫn
-trưởng họ sử dụng? Gói hướng dẫn cài đặt giúp: 699.000đ (chỉ gồm cài đặt;
-nhập liệu phả giấy tính riêng theo số người). Đăng ký tại form [Đăng ký cài đặt Gia phả dòng họ](https://forms.gle/jDpmctYAKMNSrrJ28).
-
-Nếu thấy hữu ích, hãy bấm Star cho repo.
+Xem nội dung file [LICENSE](LICENSE) để biết điều kiện sử dụng, sửa đổi và phân phối dự án.
