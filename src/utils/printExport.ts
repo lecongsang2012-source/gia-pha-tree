@@ -1077,7 +1077,6 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   const layoutOpts: PosterLayoutOptions = {
     font: row.font,
     foldDoi: row.foldDoi,
-    lineGapMm: row.foldDoi ? 20 : undefined,
     canvasWidthMm: widthMm,
     canvasHeightMm: heightMm,
     gapMm: 5.5,
