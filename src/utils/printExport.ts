@@ -1058,8 +1058,11 @@ export function posterPlanInfo(members: Member[]): string {
   const row = m.alternatives.find((a) => a.key === 'cond') ?? m.alternatives[m.alternatives.length - 1];
   const cm = (v: number) => v.toFixed(1).replace('.', ',');
   if (!row) return 'Xuất phả đồ trực quan • không đo được kích thước cây';
-  const width = row.needWcm + 30;
-  const height = row.needHcm + (POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border + 60) / 10;
+  // Kích thước tổng = vùng cây thực + lề cố định của tiêu đề/câu đối/chân trang.
+  // treeZone dành 130mm bên trái và 110mm bên phải; chiều cao dành 265mm đầu trang,
+  // 34mm chân trang và 15mm viền. Không cộng thêm khoảng dư giả định.
+  const width = row.needWcm + (POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane + POSTER_ZONES.coupletRight) / 10;
+  const height = row.needHcm + (POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border) / 10;
   return `Xuất phả đồ trực quan • Barlow Condensed • một ảnh PNG tự mở rộng ${cm(width)} × ${cm(height)} cm • giữ cỡ chữ tối thiểu`;
 }
 
@@ -1069,10 +1072,16 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   const measured = measurePoster(members);
   const row = measured.alternatives.find((a) => a.key === 'cond') ?? measured.alternatives[measured.alternatives.length - 1];
   if (!row) throw new Error('Không đo được kích thước phả đồ để xuất ảnh.');
-  const widthMm = Math.max(POSTER_MM.w, Math.ceil(row.needWcm * 10 + 380));
+  // Khớp chính xác với treeZone(): 130mm trái + 110mm phải; 265mm đầu trang
+  // + 34mm chân trang + 15mm viền. Tránh cộng dư 140mm ngang và 60mm dọc
+  // khiến canvas phình lớn hơn nhu cầu thật, giảm độ phân giải hữu ích.
+  const widthMm = Math.max(
+    POSTER_MM.w,
+    Math.ceil(row.needWcm * 10 + POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane + POSTER_ZONES.coupletRight),
+  );
   const heightMm = Math.max(
     POSTER_MM.h,
-    Math.ceil(row.needHcm * 10 + POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border + 60),
+    Math.ceil(row.needHcm * 10 + POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border),
   );
   const layoutOpts: PosterLayoutOptions = {
     font: row.font,
