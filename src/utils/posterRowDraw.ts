@@ -35,7 +35,33 @@ export function drawRowPoster(
       ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
     }
   }
-  if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
+  if (frameImg) {
+    const frame = frameImg as HTMLImageElement;
+    const sourceW = frame.naturalWidth || frame.width;
+    const sourceH = frame.naturalHeight || frame.height;
+    const sx = sourceW / POSTER_MM.w;
+    const sy = sourceH / POSTER_MM.h;
+    const border = POSTER_ZONES.border;
+    const bx = border * sx;
+    const by = border * sy;
+    const centerX = (canvasWidthMm - POSTER_MM.w) / 2;
+
+    // Giữ nguyên tỷ lệ toàn bộ cụm cuốn thư + hai rồng + nền rồng mây ở giữa.
+    // Chỉ kéo dài các dải hoa văn viền, không kéo méo hình rồng/cuốn thư.
+    ctx.drawImage(frame, bx, by, sourceW - 2 * bx, sourceH - 2 * by,
+      centerX + border, border, POSTER_MM.w - 2 * border, POSTER_MM.h - 2 * border);
+
+    // Viền trên và dưới nối liên tục hết khổ PNG mở rộng.
+    ctx.drawImage(frame, 0, 0, sourceW, by, 0, 0, canvasWidthMm, border);
+    ctx.drawImage(frame, 0, sourceH - by, sourceW, by,
+      0, canvasHeightMm - border, canvasWidthMm, border);
+
+    // Hai cạnh đứng giữ nguyên bề rộng hoa văn và kéo dài theo chiều cao ảnh.
+    ctx.drawImage(frame, 0, by, bx, sourceH - 2 * by,
+      0, border, border, canvasHeightMm - 2 * border);
+    ctx.drawImage(frame, sourceW - bx, by, bx, sourceH - 2 * by,
+      canvasWidthMm - border, border, border, canvasHeightMm - 2 * border);
+  }
   drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
