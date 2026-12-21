@@ -44,27 +44,38 @@ export function drawRowPoster(
     const border = POSTER_ZONES.border;
     const bx = border * sx;
     const by = border * sy;
-    const centerX = (canvasWidthMm - POSTER_MM.w) / 2;
-
-    // Khung 9 vùng: chỉ giữ cụm trang trí đầu trang ở giữa; bỏ hai cạnh
-    // đứng cũ nằm trong khổ 2400mm để không còn khung chữ nhật ở giữa ảnh.
-    // Cuốn thư + cặp rồng giữ nguyên tỷ lệ và kích thước gốc.
-    const headerBottom = Math.min(sourceH - by, POSTER_ZONES.titleH * sy);
-    const headerSourceH = Math.max(1, headerBottom - by);
+    const headerHeightMm = POSTER_ZONES.titleH;
+    const headerSourceH = Math.min(sourceH, headerHeightMm * sy);
+    const headerDestW = POSTER_MM.w;
     const headerDestH = headerSourceH / sy;
-    ctx.drawImage(frame, bx, by, sourceW - 2 * bx, headerSourceH,
-      centerX + border, border, POSTER_MM.w - 2 * border, headerDestH);
+    const headerX = (canvasWidthMm - headerDestW) / 2;
 
-    // Nối dải viền trên/dưới ra toàn bộ chiều rộng của PNG.
-    ctx.drawImage(frame, 0, 0, sourceW, by, 0, 0, canvasWidthMm, border);
-    ctx.drawImage(frame, 0, sourceH - by, sourceW, by,
-      0, canvasHeightMm - border, canvasWidthMm, border);
+    // Giữ nguyên nguyên bản dải đầu trang (cuốn thư + đôi rồng + hoa văn)
+    // ở giữa canvas; tuyệt đối không kéo giãn cụm trang trí theo khổ mới.
+    ctx.drawImage(frame, 0, 0, sourceW, headerSourceH,
+      headerX, 0, headerDestW, headerDestH);
 
-    // Hai cạnh đứng chỉ xuất hiện ở mép ngoài cùng của ảnh, chạy hết chiều cao.
-    ctx.drawImage(frame, 0, by, bx, sourceH - 2 * by,
-      0, border, border, canvasHeightMm - 2 * border);
-    ctx.drawImage(frame, sourceW - bx, by, bx, sourceH - 2 * by,
-      canvasWidthMm - border, border, border, canvasHeightMm - 2 * border);
+    // Khung viền co giãn theo toàn bộ trang: vẽ đủ bốn cạnh bằng hai nét
+    // trang trí liên tục. Không dùng cạnh đứng ngắn của ảnh gốc để kéo dãn.
+    ctx.save();
+    ctx.strokeStyle = '#8b4a32';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(border / 2, border / 2,
+      canvasWidthMm - border, canvasHeightMm - border);
+    ctx.strokeStyle = '#c08a55';
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(border + 2, border + 2,
+      canvasWidthMm - 2 * (border + 2), canvasHeightMm - 2 * (border + 2));
+    // Nét hoa văn mảnh ở bốn góc để nối khung mới với phong cách khung gốc.
+    const corner = 24;
+    for (const x of [border + 3, canvasWidthMm - border - 3]) {
+      for (const y of [border + 3, canvasHeightMm - border - 3]) {
+        ctx.beginPath();
+        ctx.arc(x, y, corner / 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
   drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
