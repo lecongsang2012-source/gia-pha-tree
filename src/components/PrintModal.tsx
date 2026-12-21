@@ -192,7 +192,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
   const handleDownload = async () => {
     // Lệnh 011 bước 2: canvas 9600×4800 điện thoại không tạo được.
     if (window.innerWidth < 768) {
-      setDownloadMsg(`${choiceInfo.title}: Hãy xuất bản in trên máy tính (ảnh khổ lớn 9600×4800px). Điện thoại chỉ xem trước được.`);
+      setDownloadMsg(`${choiceInfo.title}: Hãy xuất bản in trên máy tính để tạo PNG khổ lớn. Điện thoại chỉ xem trước được.`);
       return;
     }
     // Lệnh 021: máy tính bảng / iOS màn rộng vẫn cho tải nhưng phải xác nhận đã đọc cảnh báo.
@@ -227,7 +227,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         height: r.canvas.height,
         peopleCount: scopeMembers.length,
       }));
-      downloadCanvasPng(res.canvas, res.fileName);
+      await downloadCanvasPng(res.canvas, res.fileName);
       setDownloadMsg(`Đã tải ảnh ${res.fileName} (${res.width}×${res.height}px, ${res.peopleCount} người).`);
       if (supabase) {
         const { error } = await supabase.from('print_editions').insert({
@@ -286,7 +286,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
     const fileName = `gia-pha-mau-ban-cuoi-${ymd}.png`;
     if (onLogFinalExport) await onLogFinalExport(reasons, fileName);
-    downloadCanvasPng(res.canvas, fileName);
+    await downloadCanvasPng(res.canvas, fileName);
     setDownloadMsg(
       `Đã tải bản cuối ${fileName} (${res.width}×${res.height}px, ${res.peopleCount} người).`,
     );
@@ -335,10 +335,10 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
           {/* B1 — Chọn phạm vi + xem trước + tải ảnh */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh PNG khổ 120×240
+              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất một ảnh PNG khổ lớn
             </h3>
             <p className="text-sm text-stone-600 mb-3">
-              Ảnh khổ 120×240 đủ đời, nền rồng + chiếu thư, chồng đỏ, vợ đen,
+              Ảnh PNG một tờ, tự mở rộng theo chiều ngang để chứa đủ các đời; chồng đỏ, vợ đen,
               con gái xanh. Chọn một trong hai bản dưới đây để mang ra tiệm in khổ lớn.
             </p>
             {onMobile && (
@@ -368,7 +368,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               ))}
             </div>
             <div className="text-sm text-stone-700 mb-2">
-              Đang chọn: <b>{choiceInfo.title}</b> — khổ 120×240 đủ đời — <b>{scopeCount} người</b>
+              Đang chọn: <b>{choiceInfo.title}</b> — một ảnh PNG toàn bộ gia phả — <b>{scopeCount} người</b>
             </div>
             <div className="text-xs text-stone-500 mb-2">{planInfo}</div>
             <div className="rounded-xl border border-stone-200 bg-[#f7ead0] overflow-auto max-h-[46vh]">
@@ -388,7 +388,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
             {previewState.kind === 'ready' && (
               <div className="text-xs text-stone-500 mt-1">
                 Xem trước {previewState.width}×{previewState.height}px — ảnh tải về có độ phân
-                giải cao hơn (tối đa ~16.384px chiều dài).
+                giải cao hơn (khổ lớn, một tệp PNG duy nhất).
               </div>
             )}
             <button
