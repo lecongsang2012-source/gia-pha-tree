@@ -33,14 +33,20 @@ export const POSTER_COUPLET_ZONE = {
   leftCx: 74, rightCx: 2326, maxTextW: 62,
   leftTextX0: 42, leftTextX1: 106, rightTextX0: 2294, rightTextX1: 2358,
 } as const;
-export const treeZone = (canvasWidthMm: number = POSTER_MM.w) => ({
+export const treeZone = (
+  canvasWidthMm: number = POSTER_MM.w,
+  canvasHeightMm: number = POSTER_MM.h,
+) => ({
   x: POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane,
   y: POSTER_ZONES.titleH,
   w: canvasWidthMm - POSTER_ZONES.coupletLeft - POSTER_ZONES.labelLane - POSTER_ZONES.coupletRight,
-  h: POSTER_MM.h - POSTER_ZONES.titleH - POSTER_ZONES.footerH - POSTER_ZONES.border,
+  h: canvasHeightMm - POSTER_ZONES.titleH - POSTER_ZONES.footerH - POSTER_ZONES.border,
 });
 
 export interface PosterLayoutOptions {
+  /** Kích thước canvas linh hoạt khi xuất phả đồ một ảnh lớn. */
+  canvasWidthMm?: number;
+  canvasHeightMm?: number;
   /** Font chữ trong ô. Mặc định 'bevn'. 'semi'/'cond' = Barlow hẹp (font hẹp, giấy phép OFL). */
   font?: PosterFontKey;
   /** Cỡ chữ tên đời 5+ (mm, theo thang Be Vietnam Pro). Mặc định tối thiểu lệnh 011: 5,6. */
@@ -358,7 +364,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   const lineGap = o.lineGapMm ?? MIN_LINE_GAP_MM;
   const lineGapFor = (doi: number) => o.lineGapByDoi?.[doi] ?? lineGap;
   const foldDoi = o.foldDoi ?? null;
-  const zone = treeZone();
+  const zone = treeZone(o.canvasWidthMm ?? POSTER_MM.w, o.canvasHeightMm ?? POSTER_MM.h);
   const { main, wivesOf, childrenOf, roots } = buildPosterTree(members);
   const stdW = stdBoxWidth5(members, o);
   const maxDoi = Math.max(...main.map((m) => m.doi));
