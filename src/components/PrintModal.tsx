@@ -55,8 +55,8 @@ const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: s
   {
     id: 'poster',
     title: 'Xuất phả đồ trực quan',
-    desc: 'Xếp theo cành, cha nằm giữa trên các con — xem trực quan, khổ 120×240',
-    fileName: 'pha-do-truc-quan-120x240.png',
+    desc: 'Xếp theo cành, cha nằm giữa trên các con — một ảnh PNG, tự mở rộng theo toàn bộ cây',
+    fileName: 'pha-do-truc-quan-toan-bo.png',
   },
 ];
 
@@ -276,7 +276,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       calligraphyRight,
     }).then((r) => ({
       canvas: r.canvas,
-      fileName: 'pha-do-truc-quan-120x240.png',
+      fileName: 'pha-do-truc-quan-toan-bo.png',
       label: r.label,
       width: r.canvas.width,
       height: r.canvas.height,
