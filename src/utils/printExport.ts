@@ -1,5 +1,5 @@
 import { Member } from '../types/genealogy';
-import { layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
+import { layoutPoster, measurePoster, POSTER_MM, POSTER_ZONES, type PosterLayoutOptions } from './posterLayout';
 import { POSTER_FONTS } from './posterFonts';
 import { drawPoster } from './posterDraw';
 import { layoutRowPoster, measureRowPoster, type RowLayoutOptions } from './posterRowLayout';
@@ -1152,11 +1152,11 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   } catch {
     throw new Error('Chưa tải được font in, thử tải lại trang.');
   }
-  const heightMm = POSTER_MM.h;
+  const heightMm = Math.max(POSTER_MM.h, Math.ceil(POSTER_ZONES.titleH + (condRow?.needHcm ?? 216) * 10 + 80));
   const targetWidth = opts?.targetWidth;
   const pxPerMm = targetWidth
     ? Math.min(0.2, targetWidth / widthMm)
-    : Math.min(1.65, 15000 / widthMm, Math.sqrt(36000000 / (widthMm * heightMm)));
+    : Math.min(2, 15000 / widthMm, Math.sqrt(36000000 / (widthMm * heightMm)));
   const widthPx = Math.max(1, Math.floor(widthMm * pxPerMm));
   const heightPx = Math.max(1, Math.floor(heightMm * pxPerMm));
   const canvas = document.createElement('canvas');
@@ -1169,6 +1169,6 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   ctx.fillRect(0, 0, widthMm, heightMm);
   // Vẽ phả đồ trực tiếp trên một canvas liên tục; bỏ khung 120×240 cố định
   // vì khung cũ sẽ che/cắt phần cây mở rộng.
-  drawRowPoster(ctx, layout, members, null, new Date().toLocaleDateString('vi-VN'), opts);
+  drawRowPoster(ctx, layout, members, null, new Date().toLocaleDateString('vi-VN'), opts, widthMm, heightMm);
   return { canvas, label: `Phả đồ một tờ khổ lớn ${Math.round(widthMm / 10)}×${Math.round(heightMm / 10)}cm` };
 }
