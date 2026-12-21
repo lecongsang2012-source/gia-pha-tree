@@ -21,7 +21,7 @@ export function drawRowPoster(
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
   ctx.fillStyle = '#f7ead0';
-  ctx.fillRect(0, 0, POSTER_MM.w, POSTER_MM.h);
+  // Canvas có thể rộng hơn khổ mẫu 120×240; nền được tô toàn bộ bởi caller.
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
   drawPosterTitle(ctx, members, text);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
