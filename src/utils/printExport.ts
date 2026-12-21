@@ -1171,7 +1171,7 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   const heightMm = Math.max(POSTER_MM.h, Math.ceil(POSTER_ZONES.titleH + (condRow?.needHcm ?? 216) * 10 + 80));
   const targetWidth = opts?.targetWidth;
   const pxPerMm = targetWidth
-    ? Math.min(0.2, targetWidth / widthMm)
+    ? targetWidth / widthMm
     : Math.min(2, 15000 / widthMm, Math.sqrt(36000000 / (widthMm * heightMm)));
   const widthPx = Math.max(1, Math.floor(widthMm * pxPerMm));
   const heightPx = Math.max(1, Math.floor(heightMm * pxPerMm));

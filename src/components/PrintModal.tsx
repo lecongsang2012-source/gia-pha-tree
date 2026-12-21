@@ -274,6 +274,9 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     const res = await renderPosterCanvas(scopeMembers, {
       calligraphyLeft,
       calligraphyRight,
+      ten_ho: settings?.ten_ho,
+      cau_doi_trai: settings?.cau_doi_trai,
+      cau_doi_phai: settings?.cau_doi_phai,
     }).then((r) => ({
       canvas: r.canvas,
       fileName: 'pha-do-truc-quan-toan-bo.png',
