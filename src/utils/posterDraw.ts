@@ -2,7 +2,7 @@
 // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
 // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
 import type { Member } from '../types/genealogy';
-import { POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterLayout } from './posterLayout';
+import { POSTER_MM, POSTER_ZONES, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterLayout } from './posterLayout';
 import { POSTER_FONTS } from './posterFonts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -89,10 +89,28 @@ export function drawPoster(
   text?: PosterTextSettings,
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
+  const canvasWidthMm = layout.zone.x + layout.zone.w + POSTER_ZONES.coupletRight;
+  const canvasHeightMm = layout.zone.y + layout.zone.h + POSTER_ZONES.footerH + POSTER_ZONES.border;
+  // Nen giay co mo rong theo kich thuoc thuc cua cay; khong keo gian khung goc.
   ctx.fillStyle = '#f7ead0';
-  ctx.fillRect(0, 0, POSTER_MM.w, POSTER_MM.h);
-  if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  drawPosterTitle(ctx, members, text);
+  ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
+  // Chi dung dai trang tri dau trang cua anh goc, can giua; phan than khung
+  // de nen giay thoang de so do co the mo rong tu nhien.
+  if (frameImg) {
+    const img = frameImg as HTMLImageElement;
+    const sourceW = img.naturalWidth || img.width;
+    const sourceH = img.naturalHeight || img.height;
+    const headerSourceH = Math.max(1, Math.round(sourceH * POSTER_ZONES.titleH / POSTER_MM.h));
+    ctx.drawImage(
+      img, 0, 0, sourceW, headerSourceH,
+      (canvasWidthMm - POSTER_MM.w) / 2, 0, POSTER_MM.w, POSTER_ZONES.titleH,
+    );
+  }
+  // Vien mong bao quanh toan bo pha do, khong lam thay doi ti le hoa tiet dau trang.
+  ctx.strokeStyle = '#b98a55';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(8, 8, canvasWidthMm - 16, canvasHeightMm - 16);
+  drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
   };
@@ -195,9 +213,9 @@ export function drawPoster(
   ctx.fillStyle = '#57534e';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `Khổ 120×240 cm • ${members.length} người • In ngày ${dateStr}`,
-    POSTER_MM.w / 2,
-    POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
+    `Phả đồ trực quan • ${members.length} người • ${(canvasWidthMm / 10).toFixed(1)} × ${(canvasHeightMm / 10).toFixed(1)} cm • In ngày ${dateStr}`,
+    canvasWidthMm / 2,
+    canvasHeightMm - 28,
   );
   ctx.textAlign = 'left';
 }
