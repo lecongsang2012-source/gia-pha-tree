@@ -16,43 +16,42 @@ export const DEFAULT_COUPLET_LEFT = 'Phúc Đức Tổ Tiên Gieo Trồng Từ K
 export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau';
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
 export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings, canvasWidthMm: number = POSTER_MM.w) {
-  const surname = 'LÊ CÔNG';
   const titleCx = canvasWidthMm / 2;
   ctx.save();
   ctx.fillStyle = '#7f1d1d';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // Vẽ từng ký tự theo cung tròn để chữ ôm theo mặt cuốn thư.
-  const drawArcText = (value: string, cx: number, cy: number, radius: number, maxWidth: number, fontSize: number) => {
+  // Typography trang trong: chu serif dam, ky tu dung thang; chi uon nhe duong chan.
+  const drawGentleArc = (value: string, cy: number, radius: number, maxWidth: number, fontSize: number) => {
+    const family = '"Georgia", "Times New Roman", "Noto Serif", serif';
+    ctx.font = `700 ${fontSize}px ${family}`;
     const chars = Array.from(value);
-    const family = '"Barlow Semi Condensed", "Be Vietnam Pro", sans-serif';
-    ctx.font = `600 ${fontSize}px ${family}`;
     const widths = chars.map((ch) => ctx.measureText(ch).width);
-    const total = widths.reduce((a, b) => a + b, 0);
-    const scale = Math.min(1, maxWidth / total);
-    const scaledWidths = widths.map((w) => w * scale);
-    const totalAngle = scaledWidths.reduce((a, b) => a + b, 0) / radius;
-    let angle = -totalAngle / 2;
+    const naturalWidth = widths.reduce((a, b) => a + b, 0);
+    const scale = Math.min(1, maxWidth / naturalWidth);
+    const advances = widths.map((w) => w * scale);
+    const totalWidth = advances.reduce((a, b) => a + b, 0);
+    let x = -totalWidth / 2;
     chars.forEach((ch, index) => {
-      const advance = scaledWidths[index];
-      const mid = angle + advance / (2 * radius);
+      const advance = advances[index];
+      const centerX = x + advance / 2;
+      const y = cy + radius - Math.sqrt(Math.max(0, radius * radius - centerX * centerX));
       ctx.save();
-      ctx.translate(cx + Math.sin(mid) * radius, cy + radius * (1 - Math.cos(mid)));
-      ctx.rotate(-mid);
+      ctx.translate(titleCx + centerX, y);
       ctx.scale(scale, 1);
       ctx.fillText(ch, 0, 0);
       ctx.restore();
-      angle += advance / radius;
+      x += advance;
     });
   };
 
-  // Hai dòng chữ cong nhẹ, cân giữa phần giấy của cuốn thư.
-  const titleW = Math.min(POSTER_TITLE_ZONE.maxTextW, 184);
-  drawArcText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y + 2, 255, titleW, 27);
-  drawArcText(`HỌ ${surname}`, titleCx, POSTER_TITLE_ZONE.line2Y - 1, 220, titleW, 29);
+  // Hai dong can giua tren mat giay cuon thu, cung cong rat nhe va dong deu.
+  const titleW = Math.min(POSTER_TITLE_ZONE.maxTextW, 176);
+  drawGentleArc('GIA PHẢ DÒNG TỘC', POSTER_TITLE_ZONE.line1Y + 1, 780, titleW, 27);
+  drawGentleArc('HỌ LÊ CÔNG', POSTER_TITLE_ZONE.line2Y - 1, 780, titleW, 29);
 
-  // Câu đối dọc hai bên, giữ nguyên cách bố trí hiện tại.
+  // Cau doi doc hai ben giu nguyen vi tri va noi dung.
   ctx.fillStyle = '#b91c1c';
   const words = (value: string) => value.trim().split(/\\s+/).filter(Boolean);
   const leftWords = words(text?.cau_doi_trai?.trim() || DEFAULT_COUPLET_LEFT);
