@@ -46,17 +46,21 @@ export function drawRowPoster(
     const by = border * sy;
     const centerX = (canvasWidthMm - POSTER_MM.w) / 2;
 
-    // Giữ nguyên tỷ lệ toàn bộ cụm cuốn thư + hai rồng + nền rồng mây ở giữa.
-    // Chỉ kéo dài các dải hoa văn viền, không kéo méo hình rồng/cuốn thư.
-    ctx.drawImage(frame, bx, by, sourceW - 2 * bx, sourceH - 2 * by,
-      centerX + border, border, POSTER_MM.w - 2 * border, POSTER_MM.h - 2 * border);
+    // Khung 9 vùng: chỉ giữ cụm trang trí đầu trang ở giữa; bỏ hai cạnh
+    // đứng cũ nằm trong khổ 2400mm để không còn khung chữ nhật ở giữa ảnh.
+    // Cuốn thư + cặp rồng giữ nguyên tỷ lệ và kích thước gốc.
+    const headerBottom = Math.min(sourceH - by, POSTER_ZONES.titleH * sy);
+    const headerSourceH = Math.max(1, headerBottom - by);
+    const headerDestH = headerSourceH / sy;
+    ctx.drawImage(frame, bx, by, sourceW - 2 * bx, headerSourceH,
+      centerX + border, border, POSTER_MM.w - 2 * border, headerDestH);
 
-    // Viền trên và dưới nối liên tục hết khổ PNG mở rộng.
+    // Nối dải viền trên/dưới ra toàn bộ chiều rộng của PNG.
     ctx.drawImage(frame, 0, 0, sourceW, by, 0, 0, canvasWidthMm, border);
     ctx.drawImage(frame, 0, sourceH - by, sourceW, by,
       0, canvasHeightMm - border, canvasWidthMm, border);
 
-    // Hai cạnh đứng giữ nguyên bề rộng hoa văn và kéo dài theo chiều cao ảnh.
+    // Hai cạnh đứng chỉ xuất hiện ở mép ngoài cùng của ảnh, chạy hết chiều cao.
     ctx.drawImage(frame, 0, by, bx, sourceH - 2 * by,
       0, border, border, canvasHeightMm - 2 * border);
     ctx.drawImage(frame, sourceW - bx, by, bx, sourceH - 2 * by,
