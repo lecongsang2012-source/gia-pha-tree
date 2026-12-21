@@ -1,4 +1,4 @@
-# Gia phả dòng tộc
+# Gia phả dòng tộc Lc
 
 Ứng dụng web quản lý, lưu trữ và tra cứu gia phả theo dạng cây. Dự án sử dụng **React + TypeScript + Vite** ở giao diện, **Supabase** làm nơi lưu trữ dữ liệu và xác thực người dùng; có thể triển khai giao diện web trên **Cloudflare Workers**.
 
