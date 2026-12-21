@@ -209,7 +209,11 @@ export function longestStdWord(members: Member[], o?: PosterLayoutOptions) {
 
 /** Bề rộng ô chuẩn đời 5+: từ dài nhất ở cỡ chữ đang xét + đệm mỗi bên, làm tròn lên 0,5mm. */
 export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number {
-  return Math.ceil((longestStdWord(members, o).mm + 2 * (o?.padMm ?? PAD_MM)) * 2) / 2;
+  // Đời 5+: ô đứng, hẹp theo chiều ngang; tên tự xuống dòng.
+  // Vẫn bảo đảm một từ dài nhất nằm trọn trong ô, không cắt chữ.
+  const narrowPortraitWidth = 22;
+  const minReadableWidth = longestStdWord(members, o).mm + 2 * (o?.padMm ?? PAD_MM);
+  return Math.ceil(Math.max(narrowPortraitWidth, minReadableWidth) * 2) / 2;
 }
 
 /** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
@@ -383,26 +387,11 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   };
   const hasKids = (m: Member) => (childrenOf.get(m.id)?.length ?? 0) > 0;
 
-  // Gom anh em liền nhau không con thành khối dọc (không đảo thứ tự).
-  // Khối 1 người = ô thường. Trả danh sách nhóm con của một cha.
-  // Con dâu chưa rõ chồng KHÔNG bao giờ gom: luôn ô riêng "- CHƯA RÕ CHỒNG"
-  // xếp cuối anh chị em (chuẩn 13/12) — sửa lỗi gộp chung với chị gái kề
-  // (con dâu chưa rõ chồng đời 3 bị gộp vào ô người khác).
-  const childGroups = (parent: Member): Member[][] => {
-    const kids = childrenOf.get(parent.id) ?? [];
-    const groups: Member[][] = [];
-    let i = 0;
-    while (i < kids.length) {
-      // Suất đinh đời 1–4 ô riêng; đời 5+ gom như cũ.
-      if ((kids[i].vai_tro === 'con_gai' || (kids[i].doi >= 5 && !isStandaloneDau(kids[i]))) && !hasKids(kids[i])) {
-        let j = i;
-        while (j < kids.length && (kids[j].vai_tro === 'con_gai' || (kids[j].doi >= 5 && !isStandaloneDau(kids[j]))) && !hasKids(kids[j])) j++;
-        groups.push(kids.slice(i, j));
-        i = j;
-      } else { groups.push([kids[i]]); i++; }
-    }
-    return groups;
-  };
+  // Mỗi thành viên luôn là một nút/ô độc lập ở mọi đời.
+  // Không gom anh chị em, kể cả người không có con; giữ thứ tự đã sắp
+  // theo thu_tu trong buildPosterTree (anh trước em sau, con bác trước con chú).
+  const childGroups = (parent: Member): Member[][] =>
+    (childrenOf.get(parent.id) ?? []).map((child) => [child]);
   const blockHeight = (group: Member[]) =>
     group.reduce((s, m) => s + pb(m).h, 0) + (group.length - 1) * 2;
   const blockWidth = (group: Member[]) => Math.max(...group.map((m) => pb(m).w));
