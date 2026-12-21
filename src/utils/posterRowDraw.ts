@@ -20,11 +20,21 @@ export function drawRowPoster(
   text?: PosterTextSettings,
   canvasWidthMm: number = POSTER_MM.w,
   canvasHeightMm: number = POSTER_MM.h,
+  backgroundPattern: CanvasImageSource | null = null,
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
+  // Nền giấy cổ + hoa văn gốc dạng pattern lặp nhẹ trên toàn bộ ảnh khổ lớn.
   ctx.fillStyle = '#f7ead0';
-  // Một canvas liên tục, có thể mở rộng cả ngang lẫn dọc theo số liệu đo.
   ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
+  if (backgroundPattern) {
+    const pattern = ctx.createPattern(backgroundPattern, 'repeat');
+    if (pattern) {
+      // Thu nhỏ họa tiết để nền có vân tinh tế, không lấn át chữ và đường nối.
+      pattern.setTransform(new DOMMatrix().scale(0.16, 0.16));
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
+    }
+  }
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
   drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
