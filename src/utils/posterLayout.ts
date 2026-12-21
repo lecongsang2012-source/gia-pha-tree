@@ -33,10 +33,10 @@ export const POSTER_COUPLET_ZONE = {
   leftCx: 74, rightCx: 2326, maxTextW: 62,
   leftTextX0: 42, leftTextX1: 106, rightTextX0: 2294, rightTextX1: 2358,
 } as const;
-export const treeZone = () => ({
+export const treeZone = (canvasWidthMm: number = POSTER_MM.w) => ({
   x: POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane,
   y: POSTER_ZONES.titleH,
-  w: POSTER_MM.w - POSTER_ZONES.coupletLeft - POSTER_ZONES.labelLane - POSTER_ZONES.coupletRight,
+  w: canvasWidthMm - POSTER_ZONES.coupletLeft - POSTER_ZONES.labelLane - POSTER_ZONES.coupletRight,
   h: POSTER_MM.h - POSTER_ZONES.titleH - POSTER_ZONES.footerH - POSTER_ZONES.border,
 });
 
