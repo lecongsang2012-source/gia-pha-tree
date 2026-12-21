@@ -18,10 +18,13 @@ export function drawRowPoster(
   frameImg: unknown | null,
   dateStr: string,
   text?: PosterTextSettings,
+  canvasWidthMm: number = POSTER_MM.w,
+  canvasHeightMm: number = POSTER_MM.h,
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
   ctx.fillStyle = '#f7ead0';
-  // Canvas có thể rộng hơn khổ mẫu 120×240; nền được tô toàn bộ bởi caller.
+  // Một canvas liên tục, có thể mở rộng cả ngang lẫn dọc theo số liệu đo.
+  ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
   drawPosterTitle(ctx, members, text);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
@@ -140,8 +143,8 @@ export function drawRowPoster(
   ctx.textAlign = 'center';
   ctx.fillText(
     `Khổ 120×240 cm • ${members.length} người • In ngày ${dateStr}`,
-    POSTER_MM.w / 2,
-    POSTER_MM.h - 38,
+    canvasWidthMm / 2,
+    canvasHeightMm - 38,
   );
   ctx.textAlign = 'left';
 }
