@@ -26,7 +26,7 @@ export function drawRowPoster(
   // Một canvas liên tục, có thể mở rộng cả ngang lẫn dọc theo số liệu đo.
   ctx.fillRect(0, 0, canvasWidthMm, canvasHeightMm);
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  drawPosterTitle(ctx, members, text);
+  drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
   };
@@ -142,7 +142,7 @@ export function drawRowPoster(
   ctx.fillStyle = '#57534e';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `Khổ 120×240 cm • ${members.length} người • In ngày ${dateStr}`,
+    `Khổ ${Math.round(canvasWidthMm / 10)}×${Math.round(canvasHeightMm / 10)} cm • ${members.length} người • In ngày ${dateStr}`,
     canvasWidthMm / 2,
     canvasHeightMm - 38,
   );
