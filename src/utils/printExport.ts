@@ -1069,7 +1069,7 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   const measured = measurePoster(members);
   const row = measured.alternatives.find((a) => a.key === 'cond') ?? measured.alternatives[measured.alternatives.length - 1];
   if (!row) throw new Error('Không đo được kích thước phả đồ để xuất ảnh.');
-  const widthMm = Math.max(POSTER_MM.w, Math.ceil(row.needWcm * 10 + 300));
+  const widthMm = Math.max(POSTER_MM.w, Math.ceil(row.needWcm * 10 + 380));
   const heightMm = Math.max(
     POSTER_MM.h,
     Math.ceil(row.needHcm * 10 + POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border + 60),
@@ -1080,6 +1080,8 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
     lineGapMm: row.foldDoi ? 20 : undefined,
     canvasWidthMm: widthMm,
     canvasHeightMm: heightMm,
+    gapMm: 5.5,
+    lineGapMm: 30,
     stretch: false,
   };
   const layout = layoutPoster(members, layoutOpts);
@@ -1101,7 +1103,7 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   }
   const pxPerMm = opts?.targetWidth
     ? opts.targetWidth / widthMm
-    : Math.min(2, 15000 / widthMm, Math.sqrt(36000000 / (widthMm * heightMm)));
+    : Math.min(2, 16384 / Math.max(widthMm, heightMm), Math.sqrt(60000000 / (widthMm * heightMm)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.floor(widthMm * pxPerMm));
   canvas.height = Math.max(1, Math.floor(heightMm * pxPerMm));
