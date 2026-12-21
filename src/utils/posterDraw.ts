@@ -17,7 +17,7 @@ export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi V�
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
 export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings, canvasWidthMm: number = POSTER_MM.w) {
   const root = [...members].sort((a, b) => a.doi - b.doi)[0];
-  const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
+  const surname = 'LÊ CÔNG'; // Tên dòng họ theo yêu cầu bản in chính thức.
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7f1d1d';
   // Chữ chỉ trong phần giấy trơn giữa hai trục cuộn thư (POSTER_TITLE_ZONE,
   // x 1110-1310, y 125-195mm): Barlow Semi Condensed hẹp nên cỡ ~22mm vẫn
@@ -29,6 +29,12 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   titleFont(titleSize);
   // Khổ mở rộng: giữ nguyên vùng giấy/kiểu chữ nhưng chuyển tâm cuốn thư theo tâm canvas.
   const titleCx = canvasWidthMm / 2;
+  // Xóa chữ cũ in sẵn trên mặt giấy cuốn thư trước khi ghi tên họ chuẩn.
+  // Vùng này nằm giữa hai trục cuốn thư, không chạm vào hình rồng/hoa văn.
+  ctx.fillStyle = '#f2d49a';
+  ctx.fillRect(titleCx - POSTER_TITLE_ZONE.maxTextW / 2, POSTER_TITLE_ZONE.y0,
+    POSTER_TITLE_ZONE.maxTextW, POSTER_TITLE_ZONE.y1 - POSTER_TITLE_ZONE.y0);
+  ctx.fillStyle = '#7f1d1d';
   ctx.fillText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y);
   if (line2) ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
   // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
