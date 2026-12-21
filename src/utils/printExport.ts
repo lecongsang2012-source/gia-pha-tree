@@ -1167,8 +1167,17 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   ctx.scale(pxPerMm, pxPerMm);
   ctx.fillStyle = COLORS.parchment;
   ctx.fillRect(0, 0, widthMm, heightMm);
-  // Vẽ phả đồ trực tiếp trên một canvas liên tục; bỏ khung 120×240 cố định
-  // vì khung cũ sẽ che/cắt phần cây mở rộng.
-  drawRowPoster(ctx, layout, members, null, new Date().toLocaleDateString('vi-VN'), opts, widthMm, heightMm);
+  // Nạp hoa văn nền gốc của giao diện gia phả để phủ kín toàn bộ canvas mở rộng.
+  const backgroundPattern = await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/ui-background-pattern.webp';
+  });
+  if (!backgroundPattern) {
+    throw new Error('Không tải được hoa văn nền gốc. Vui lòng tải lại trang rồi xuất PNG.');
+  }
+  // Vẽ phả đồ trên một canvas liên tục, phủ hoa văn nền trên toàn bộ khổ lớn.
+  drawRowPoster(ctx, layout, members, null, new Date().toLocaleDateString('vi-VN'), opts, widthMm, heightMm, backgroundPattern);
   return { canvas, label: `Phả đồ một tờ khổ lớn ${Math.round(widthMm / 10)}×${Math.round(heightMm / 10)}cm` };
 }
