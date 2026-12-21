@@ -15,7 +15,7 @@ export interface PosterTextSettings { ten_ho?: string; cau_doi_trai?: string; ca
 export const DEFAULT_COUPLET_LEFT = 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước';
 export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau';
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
-export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings) {
+export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings, canvasWidthMm: number = POSTER_MM.w) {
   const root = [...members].sort((a, b) => a.doi - b.doi)[0];
   const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7f1d1d';
@@ -27,7 +27,8 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   const line2 = surname ? `HỌ ${surname}` : '';
   const titleSize = Math.min(fitTitle('GIA PHẢ DÒNG TỘC'), line2 ? fitTitle(line2) : 28);
   titleFont(titleSize);
-  const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm ô giấy, lệch tâm khổ 10mm
+  // Khổ mở rộng: giữ nguyên vùng giấy/kiểu chữ nhưng chuyển tâm cuốn thư theo tâm canvas.
+  const titleCx = canvasWidthMm / 2;
   ctx.fillText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y);
   if (line2) ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
   // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
@@ -50,8 +51,10 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
     const y0 = (top + bottom) / 2 - ((words.length - 1) * step) / 2;
     words.forEach((w, i) => ctx.fillText(w.toUpperCase(), cx, y0 + i * step));
   };
+  // Câu đối giữ nguyên khoảng cách mép như mẫu 2400mm: trái ở x=74mm,
+  // phải bám mép phải mới (canvasWidthMm - 74mm), không neo cả hai vào khổ cũ.
   couplet(leftWords, POSTER_COUPLET_ZONE.leftCx);
-  couplet(rightWords, POSTER_COUPLET_ZONE.rightCx);
+  couplet(rightWords, canvasWidthMm - POSTER_COUPLET_ZONE.leftCx);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 
