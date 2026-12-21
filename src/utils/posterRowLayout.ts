@@ -15,6 +15,8 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
 export { textWidthMm, POSTER_ZONES, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE };
 
 export interface RowLayoutOptions extends PosterLayoutOptions {
+  /** Chiều rộng canvas mở rộng (mm) cho bản PNG một tờ khổ lớn. */
+  canvasWidthMm?: number;
   /** Phương án 4 bước 5: gom anh em liền nhau không con ở hàng không vừa. */
   groupLeafRows?: boolean;
   /** Dãn khe dọc cho kín chiều cao khi đã vừa. Đo thì tắt. */
@@ -159,7 +161,7 @@ function pava(groups: Group[], zoneX: number, zoneW: number, houseGap: number = 
 }
 
 function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
-  const zone = treeZone();
+  const zone = treeZone(o.canvasWidthMm);
   const { main, wivesOf, childrenOf, roots } = buildPosterTree(members);
   const stdW = stdBoxWidth5(members, o);
   const dois = [...new Set(main.map((m) => m.doi))].sort((a, b) => a - b);
