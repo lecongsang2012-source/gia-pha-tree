@@ -44,42 +44,43 @@ export function drawRowPoster(
     const borderPx = Math.max(1, Math.round(borderMm * sourcePerMm));
     const originalWmm = POSTER_MM.w;
     const left = (canvasWidthMm - originalWmm) / 2;
+    const tilePx = 96;
+    const headerBottomPx = Math.min(sourceH - borderPx, Math.round(POSTER_ZONES.titleH * sourcePerMm));
 
-    // 1) Bốn dải viền được cắt riêng từ ảnh khung gốc và lặp theo chiều dài.
-    // Không kéo giãn khung 240×120; mỗi viên gạch giữ nguyên tỷ lệ gốc.
-    const makeTile = (sx: number, sy: number, sw: number, sh: number) => {
-      const tile = document.createElement('canvas');
-      tile.width = Math.max(1, sw);
-      tile.height = Math.max(1, sh);
-      const tileCtx = tile.getContext('2d');
-      if (tileCtx) tileCtx.drawImage(frame, sx, sy, sw, sh, 0, 0, tile.width, tile.height);
-      return tile;
-    };
-    const horizontalSourceW = Math.min(96, sourceW - 2 * borderPx);
-    const verticalSourceH = Math.min(96, sourceH - 2 * borderPx);
-    const topTile = makeTile(borderPx, 0, horizontalSourceW, borderPx);
-    const bottomTile = makeTile(borderPx, sourceH - borderPx, horizontalSourceW, borderPx);
-    const leftTile = makeTile(0, borderPx, borderPx, verticalSourceH);
-    const rightTile = makeTile(sourceW - borderPx, borderPx, borderPx, verticalSourceH);
+    // Nen hoa van trung tam: giu dung ty le, chi dat o giua phan than khung.
+    const bodySourceH = sourceH - headerBottomPx - borderPx;
+    if (bodySourceH > 0) {
+      ctx.drawImage(frame, borderPx, headerBottomPx, sourceW - 2 * borderPx, bodySourceH,
+        left + borderMm, POSTER_ZONES.titleH,
+        originalWmm - 2 * borderMm, bodySourceH / sourcePerMm);
+    }
 
-    const drawRepeated = (tile: HTMLCanvasElement, x: number, y: number, w: number, h: number, horizontal: boolean) => {
-      const pattern = ctx.createPattern(tile, horizontal ? 'repeat-x' : 'repeat-y');
-      if (pattern) {
-        pattern.setTransform(new DOMMatrix().scale(1 / (frameImg ? ((frameImg as HTMLImageElement).naturalWidth || (frameImg as HTMLImageElement).width) / POSTER_MM.w : 1)));
-        ctx.save();
-        ctx.fillStyle = pattern;
-        ctx.fillRect(x, y, w, h);
-        ctx.restore();
-      }
-    };
+    // Dau trang la mot thanh doc lap: cuon thu va hai rong giu nguyen ty le, can giua.
+    const headerSourceH = Math.max(1, headerBottomPx - borderPx);
+    ctx.drawImage(frame, borderPx, borderPx, sourceW - 2 * borderPx, headerSourceH,
+      left + borderMm, borderMm, originalWmm - 2 * borderMm, headerSourceH / sourcePerMm);
 
-    // Nền và hoa văn đã được phủ ở trên; đặt các dải viền sát mép canvas.
-    drawRepeated(topTile, borderMm, 0, canvasWidthMm - 2 * borderMm, borderMm, true);
-    drawRepeated(bottomTile, borderMm, canvasHeightMm - borderMm, canvasWidthMm - 2 * borderMm, borderMm, true);
-    drawRepeated(leftTile, 0, borderMm, borderMm, canvasHeightMm - 2 * borderMm, false);
-    drawRepeated(rightTile, canvasWidthMm - borderMm, borderMm, borderMm, canvasHeightMm - 2 * borderMm, false);
+    // Vien tren va duoi: lap tung doan hoa van goc, khong keo gian hoa tiet.
+    for (let dx = borderMm; dx < canvasWidthMm - borderMm; ) {
+      const remainingPx = Math.min(tilePx, Math.ceil((canvasWidthMm - borderMm - dx) * sourcePerMm));
+      const destW = remainingPx / sourcePerMm;
+      ctx.drawImage(frame, borderPx, 0, remainingPx, borderPx, dx, 0, destW, borderMm);
+      ctx.drawImage(frame, borderPx, sourceH - borderPx, remainingPx, borderPx,
+        dx, canvasHeightMm - borderMm, destW, borderMm);
+      dx += destW;
+    }
 
-    // 2) Bốn góc giữ nguyên từ ảnh gốc, không bị kéo méo.
+    // Vien trai va phai: lap theo chieu doc, giu nguyen do rong va ti le.
+    for (let dy = borderMm; dy < canvasHeightMm - borderMm; ) {
+      const remainingPx = Math.min(tilePx, Math.ceil((canvasHeightMm - borderMm - dy) * sourcePerMm));
+      const destH = remainingPx / sourcePerMm;
+      ctx.drawImage(frame, 0, borderPx, borderPx, remainingPx, 0, dy, borderMm, destH);
+      ctx.drawImage(frame, sourceW - borderPx, borderPx, borderPx, remainingPx,
+        canvasWidthMm - borderMm, dy, borderMm, destH);
+      dy += destH;
+    }
+
+    // Bon goc lay nguyen mau tu anh goc.
     ctx.drawImage(frame, 0, 0, borderPx, borderPx, 0, 0, borderMm, borderMm);
     ctx.drawImage(frame, sourceW - borderPx, 0, borderPx, borderPx,
       canvasWidthMm - borderMm, 0, borderMm, borderMm);
@@ -87,17 +88,6 @@ export function drawRowPoster(
       0, canvasHeightMm - borderMm, borderMm, borderMm);
     ctx.drawImage(frame, sourceW - borderPx, sourceH - borderPx, borderPx, borderPx,
       canvasWidthMm - borderMm, canvasHeightMm - borderMm, borderMm, borderMm);
-
-    // 3) Cụm cuốn thư + hai rồng là một thành phần độc lập ở đầu trang.
-    // Chỉ giữ chiều rộng gốc 2400mm và căn giữa; không co giãn theo cây.
-    const headerSourceH = Math.min(sourceH - 2 * borderPx, Math.round((POSTER_ZONES.titleH - borderMm) * sourcePerMm));
-    const headerDestH = headerSourceH / sourcePerMm;
-    ctx.drawImage(
-      frame,
-      borderPx, borderPx, sourceW - 2 * borderPx, headerSourceH,
-      left + borderMm, borderMm,
-      originalWmm - 2 * borderMm, headerDestH,
-    );
   }
   drawPosterTitle(ctx, members, text, canvasWidthMm);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
