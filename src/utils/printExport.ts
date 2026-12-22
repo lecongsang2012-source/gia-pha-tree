@@ -1072,29 +1072,34 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   const measured = measurePoster(members);
   const row = measured.alternatives.find((a) => a.key === 'cond') ?? measured.alternatives[measured.alternatives.length - 1];
   if (!row) throw new Error('Không đo được kích thước phả đồ để xuất ảnh.');
-  // Khớp chính xác với treeZone(): 130mm trái + 110mm phải; 265mm đầu trang
-  // + 34mm chân trang + 15mm viền. Tránh cộng dư 140mm ngang và 60mm dọc
-  // khiến canvas phình lớn hơn nhu cầu thật, giảm độ phân giải hữu ích.
-  const widthMm = Math.max(
-    POSTER_MM.w,
-    Math.ceil(row.needWcm * 10 + POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane + POSTER_ZONES.coupletRight),
-  );
-  const heightMm = Math.max(
-    POSTER_MM.h,
-    Math.ceil(row.needHcm * 10 + POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border),
-  );
-  const layoutOpts: PosterLayoutOptions = {
+  // Dùng đúng tham số cuối cùng để đo bố cục trước khi cấp canvas.
+  // Số đo trong measurePoster() chỉ là phương án tham khảo; khác gap/lineGap
+  // sẽ làm kích thước cây thay đổi. Probe bằng vùng rộng, sau đó cấp đúng
+  // kích thước thực tế + các vùng trang trí cố định.
+  const layoutBase: PosterLayoutOptions = {
     font: row.font,
     foldDoi: row.foldDoi,
-    canvasWidthMm: widthMm,
-    canvasHeightMm: heightMm,
     gapMm: 5.5,
     lineGapMm: 30,
     stretch: false,
   };
-  const layout = layoutPoster(members, layoutOpts);
+  const reserveW = POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane + POSTER_ZONES.coupletRight;
+  const reserveH = POSTER_ZONES.titleH + POSTER_ZONES.footerH + POSTER_ZONES.border;
+  const probe = layoutPoster(members, {
+    ...layoutBase,
+    canvasWidthMm: Math.max(POSTER_MM.w, Math.ceil(row.needWcm * 10 + reserveW + 1000)),
+    canvasHeightMm: Math.max(POSTER_MM.h, Math.ceil(row.needHcm * 10 + reserveH + 1000)),
+  });
+  const widthMm = Math.max(POSTER_MM.w, Math.ceil(probe.needW + reserveW));
+  const heightMm = Math.max(POSTER_MM.h, Math.ceil(probe.needH + reserveH));
+  const layout = layoutPoster(members, {
+    ...layoutBase,
+    canvasWidthMm: widthMm,
+    canvasHeightMm: heightMm,
+  });
   if (!layout.fits) {
-    throw new Error(`Bố cục phả đồ vẫn vượt canvas dự kiến: cần ${(layout.needW / 10).toFixed(1)} × ${(layout.needH / 10).toFixed(1)} cm; đã cấp ${(layout.haveW / 10).toFixed(1)} × ${(layout.haveH / 10).toFixed(1)} cm.`);
+    // Không âm thầm cắt cây: báo số đo thực để có thể chẩn đoán chính xác.
+    throw new Error(`Bố cục phả đồ vượt canvas sau khi tự cấp kích thước: cần ${(layout.needW / 10).toFixed(1)} × ${(layout.needH / 10).toFixed(1)} cm; đã cấp vùng cây ${(layout.haveW / 10).toFixed(1)} × ${(layout.haveH / 10).toFixed(1)} cm.`);
   }
   const fontSpec = POSTER_FONTS[layout.font];
   try {
