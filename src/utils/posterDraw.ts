@@ -100,7 +100,9 @@ export function drawPoster(
     const img = frameImg as HTMLImageElement;
     const sourceW = img.naturalWidth || img.width;
     const sourceH = img.naturalHeight || img.height;
-    const headerSourceH = Math.max(1, Math.round(sourceH * POSTER_ZONES.titleH / POSTER_MM.h));
+    // Cắt đúng chiều cao tương ứng với tỷ lệ vùng tiêu đề (rộng 2400mm × cao titleH).
+    // Không lấy theo tỷ lệ chiều cao toàn poster vì sẽ cắt mất phần dưới cuốn thư/rồng.
+    const headerSourceH = Math.max(1, Math.min(sourceH, Math.round(sourceW * POSTER_ZONES.titleH / POSTER_MM.w)));
     ctx.drawImage(
       img, 0, 0, sourceW, headerSourceH,
       (canvasWidthMm - POSTER_MM.w) / 2, 0, POSTER_MM.w, POSTER_ZONES.titleH,
