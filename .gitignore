@@ -15,3 +15,5 @@ data/*
 !data/gia-pha-mau.csv
 *.xlsx
 *.xls
+.vercel
+.env*

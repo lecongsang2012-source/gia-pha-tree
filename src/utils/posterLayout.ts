@@ -10,8 +10,8 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
 export type { PosterFontKey };
 
 export const POSTER_MM = { w: 2400, h: 1200, pxPerMm: 4 } as const;
-// Vùng cấm đo theo ảnh nền print-frame.webp 2880×1440px = khổ 2400×1200mm
-// (1,2px/mm): viền hoa văn ~15mm; cột câu đối trái/phải ~110mm; rồng+cuộn
+// Vùng cấm đo theo ảnh nền print-frame.png 8688×2896px, lấy mốc ngang
+// 2400mm (3,62px/mm): viền hoa văn ~15mm; cột câu đối trái/phải ~110mm; rồng+cuộn
 // thư chiếm tới y~265mm (đáy hoa văn cuộn thư) nên vùng cây bắt đầu 265.
 export const POSTER_ZONES = {
   border: 15,
