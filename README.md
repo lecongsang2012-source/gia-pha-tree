@@ -1,6 +1,6 @@
 # Gia phả dòng tộc Lc
 
-Ứng dụng web quản lý, lưu trữ và tra cứu gia phả theo dạng cây. Dự án sử dụng **React + TypeScript + Vite** ở giao diện, **Supabase** làm nơi lưu trữ dữ liệu và xác thực người dùng; có thể triển khai giao diện web trên **Cloudflare Workers**.
+Ứng dụng web quản lý, lưu trữ và tra cứu gia phả theo dạng cây. Dự án sử dụng **React + TypeScript + Vite** ở giao diện, **Supabase** làm nơi lưu trữ dữ liệu và xác thực người dùng; có thể triển khai giao diện web trên **Cloudflare Workers**.,,,,,
 
 Ứng dụng hướng tới việc số hóa gia phả giấy, giúp các thành viên tra cứu thông tin, xem quan hệ huyết thống, quản lý nhiều nhánh và lưu giữ dữ liệu qua nhiều thế hệ.
 
