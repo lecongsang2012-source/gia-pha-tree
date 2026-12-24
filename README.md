@@ -4,7 +4,7 @@
 
 Ứng dụng hướng tới việc số hóa gia phả giấy, giúp các thành viên tra cứu thông tin, xem quan hệ huyết thống, quản lý nhiều nhánh và lưu giữ dữ liệu qua nhiều thế hệ.
 
-> **Lưu ý về dữ liệu:** Dữ liệu gia phả chính thức được lưu trong Supabase của chủ sở hữu triển khai. Mã nguồn công khai không chứa dữ liệu riêng tư hoặc khóa bí mật của dự án. Khi tự triển khai, bạn phải kết nối một Supabase project do mình quản lý.nnn
+> **Lưu ý về dữ liệu:** Dữ liệu gia phả chính thức được lưu trong Supabase của chủ sở hữu triển khai. Mã nguồn công khai không chứa dữ liệu riêng tư hoặc khóa bí mật của dự án. Khi tự triển khai, bạn phải kết nối một Supabase project do mình quản lý.nnnhh
 
 ## Tính năng chính
 
