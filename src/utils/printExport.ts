@@ -1127,7 +1127,7 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/print-frame.png';
+    img.src = '/images/print-frame-panorama.webp';
   });
   if (!frameImg) throw new Error('Không tải được ảnh hoa văn đầu trang. Hãy tải lại trang rồi thử xuất.');
   drawPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
@@ -1202,7 +1202,7 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('Không tải được khung trang trí gốc print-frame.png.'));
-    img.src = '/images/print-frame.png';
+    img.src = '/images/print-frame-panorama.webp';
   });
   // Nền hoa văn được dùng để nối phần khổ mở rộng ở hai bên và phía dưới.
   const backgroundPattern = await new Promise<HTMLImageElement | null>((resolve) => {
