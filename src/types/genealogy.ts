@@ -66,6 +66,12 @@ export interface Member {
   chua_xac_minh: boolean;
   /** Mã mẹ (id_me): vợ của bố, hoặc mẹ con_gai trong trường hợp nối theo mẹ. Trống = chưa gán/chưa rõ. */
   id_me: string;
+  /** Các trường phục vụ bố cục và lọc người trên bản in. */
+  biet_danh?: string;
+  noi_an_tang?: string;
+  link_ban_do?: string;
+  hien_thi_in?: boolean;
+  hang_me?: number;
   /** Mục 4: xác nhận cả họ. Khác chua_xac_minh (dấu "?" trên cây/in). */
   xac_nhan: XacNhanStatus;
   /** Admin đã duyệt da_xac_nhan (trống nếu chưa). */
